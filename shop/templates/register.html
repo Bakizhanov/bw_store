@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Регистрация | Магазин</title>
+    <style>
+        /* Черно-белая тема */
+        body {
+            background-color: #ffffff;
+            color: #000000;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            border: 2px solid #000000;
+            padding: 40px;
+            width: 350px;
+        }
+        h2 { text-transform: uppercase; text-align: center; }
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #000000;
+            box-sizing: border-box;
+        }
+        .btn {
+            background-color: #000000;
+            color: #ffffff;
+            padding: 12px;
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .btn:hover { background-color: #333333; }
+        .btn-outline {
+            background-color: #ffffff;
+            color: #000000;
+            border: 1px solid #000000;
+        }
+        .btn-outline:hover { background-color: #f0f0f0; }
+        
+        /* Шкала сложности пароля */
+        meter { width: 100%; height: 20px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Регистрация</h2>
+    <form method="POST" action="{% url 'register' %}">
+        {% csrf_token %} <input type="text" name="username" placeholder="Имя пользователя" required>
+        <input type="email" name="email" placeholder="Email" required>
+        
+        <input type="password" id="password" name="password" placeholder="Пароль" oninput="checkStrength()" required>
+        <button type="submit" class="btn">Создать аккаунт</button>
+        <a href="{% url 'login' %}" style="color: #000; text-decoration: none; font-size: 12px; display: block; margin-top: 15px;">Уже есть аккаунт? Войти</a>
+    </form>
+
+    {% if success %}
+        <p style="color: green; text-align: center;">Аккаунт успешно создан!</p>
+    {% endif %}
+    {% if error %}
+        <p style="color: red; text-align: center;">{{ error }}</p>
+    {% endif %}
+</div>
+
+<script>
+    // Генерация сложного пароля
+    function generatePassword() {
+        const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()";
+        let pwd = "";
+        for(let i = 0; i < 16; i++) {
+            pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        document.getElementById("password").value = pwd;
+        checkStrength(); // Обновляем шкалу после генерации
+    }
+
+    // Проверка сложности пароля
+    function checkStrength() {
+        const pwd = document.getElementById("password").value;
+        let strength = 0;
+        
+        if (pwd.length > 7) strength += 1;
+        if (pwd.match(/[a-z]+/)) strength += 1;
+        if (pwd.match(/[A-Z]+/)) strength += 1;
+        if (pwd.match(/[0-9]+/)) strength += 1;
+        if (pwd.match(/[$@#&!]+/)) strength += 1;
+        
+        document.getElementById("meter").value = strength;
+        document.getElementById("strength-text").innerText = `Сложность: ${strength}/5`;
+    }
+</script>
+
+</body>
+</html>

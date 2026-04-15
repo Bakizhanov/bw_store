@@ -1,0 +1,12 @@
+<h2>Оформление заказа</h2>
+
+{% for item in items %}
+<p>{{ item.product.name }} x {{ item.quantity }}</p>
+{% endfor %}
+
+<h3>Итого: {{ total }} ₸</h3>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Подтвердить заказ</button>
+</form>

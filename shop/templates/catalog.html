@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Каталог | BW Store</title>
+<style>
+:root {
+    --bg-color: #ffffff;
+    --text-color: #000000;
+    --border-color: #000000;
+    --card-bg: #ffffff;
+    --chat-bg: #fafafa;
+    --accent-color: #000000;
+    --accent-text: #ffffff;
+}
+[data-theme="dark"] {
+    --bg-color: #121212;
+    --text-color: #ffffff;
+    --border-color: #333333;
+    --card-bg: #1e1e1e;
+    --chat-bg: #181818;
+    --accent-color: #ffffff;
+    --accent-text: #000000;
+}
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Helvetica', sans-serif;
+    margin: 0;
+    padding: 20px;
+    transition: all 0.3s ease;
+}
+header {
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 20px;
+    margin-bottom: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.logo { font-size: 24px; font-weight: 900; text-transform: uppercase; }
+.nav a { color: var(--text-color); text-decoration: none; margin-left: 20px; font-size: 14px; text-transform: uppercase; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 40px; }
+.card { border: 1px solid var(--border-color); padding: 15px; transition: 0.3s; text-align: center; background: var(--card-bg); }
+.card:hover { transform: translateY(-5px); border-color: var(--accent-color); }
+.card img { width: 100%; height: 300px; object-fit: cover; background: #333; margin-bottom: 15px; }
+.card h3 { text-transform: uppercase; font-size: 16px; margin: 10px 0; }
+.card p { font-weight: bold; font-size: 16px; margin-bottom: 15px; }
+.buy-btn { display: block; background: var(--accent-color); color: var(--accent-text); text-decoration: none; padding: 10px; font-size: 12px; text-transform: uppercase; font-weight: bold; }
+.controls-container { position: fixed; bottom: 20px; right: 20px; display: flex; gap: 10px; align-items: center; z-index: 1001; }
+#chat-toggle { background: var(--accent-color); color: var(--accent-text); border: none; padding: 15px 25px; cursor: pointer; font-weight: bold; text-transform: uppercase; }
+#theme-toggle { background: var(--accent-color); color: var(--accent-text); border: 1px solid var(--border-color); width: 50px; height: 50px; border-radius: 50%; cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: transform 0.2s; }
+#theme-toggle:hover { transform: scale(1.1); }
+#chat-window { position: fixed; bottom: 85px; right: 20px; width: 320px; height: 450px; background: var(--card-bg); border: 2px solid var(--border-color); display: none; flex-direction: column; z-index: 1000; box-shadow: 10px 10px 0px rgba(0,0,0,0.1); }
+#chat-header { background: var(--accent-color); color: var(--accent-text); padding: 12px; font-weight: bold; text-align: center; font-size: 14px; }
+#chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: var(--chat-bg); }
+.msg { max-width: 85%; padding: 10px 14px; font-size: 13px; line-height: 1.4; border-radius: 10px; }
+.user-msg { align-self: flex-end; background: var(--accent-color); color: var(--accent-text); border-bottom-right-radius: 2px; }
+.bot-msg { align-self: flex-start; background: var(--card-bg); color: var(--text-color); border: 1px solid var(--border-color); border-bottom-left-radius: 2px; }
+#chat-input-area { display: flex; border-top: 2px solid var(--border-color); align-items: center; background: var(--card-bg); }
+#chat-input { flex: 1; border: none; padding: 12px; outline: none; font-family: inherit; background: transparent; color: var(--text-color); }
+.input-btn { background: none; border: none; cursor: pointer; padding: 10px; color: var(--text-color); font-size: 16px; }
+#chat-send { background: var(--accent-color); color: var(--accent-text); padding: 12px 20px; font-weight: bold; border: none; cursor: pointer; }
+#file-preview { display: none; background: var(--chat-bg); padding: 5px 10px; font-size: 11px; border-top: 1px solid var(--border-color); color: var(--text-color); }
+#file-preview button { background: none; border: none; color: #ff4444; cursor: pointer; font-weight: bold; margin-left: 10px; }
+
+/* --- Модальное окно профиля --- */
+#user-modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; z-index:1002; }
+#user-modal-bg { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); }
+#user-modal-content { position: fixed; top:50%; left:50%; transform: translate(-50%,-50%); background: var(--card-bg); color: var(--text-color); border: 2px solid var(--border-color); padding:20px; border-radius:10px; width:300px; text-align:center; }
+#user-modal-content button, #logout-btn { margin-top: 15px; padding: 8px 12px; cursor: pointer; border:none; border-radius:5px; font-weight:bold; }
+#logout-btn {
+    display: inline-block;       /* ширина по содержимому */
+    width: auto;
+    padding: 10px 20px;
+    background: #000000;         /* черный фон */
+    color: #ffffff;              /* белый текст */
+    text-decoration: none;
+    text-align: center;
+    border-radius: 5px;
+    font-weight: bold;
+    margin: 10px 0;              /* отступ сверху/снизу */
+    border: none;                /* без границы */
+    cursor: pointer;
+}
+#logout-btn:hover {
+    background: #333333;         /* темно-серый при наведении */
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">BW STORE</div>
+    <nav class="nav">
+        <a href="{% url 'quiz' %}">Викторина</a>
+        <a href="{% url 'cart' %}">Корзина</a>
+        <a href="{% url 'orders' %}">Мои заказы</a>
+        {% if user.is_authenticated %}
+            <a href="#" id="user-link">{{ user.username }}</a>
+        {% else %}
+            <a href="{% url 'login' %}">Войти</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+<div class="grid">
+    {% for product in products %}
+    <div class="card">
+        <img src="{% if product.image %}{{ product.image.url }}{% else %}https://via.placeholder.com/300{% endif %}" alt="{{ product.name }}">
+        <h3>{{ product.name }}</h3>
+        <p>{{ product.price }} ₸</p>
+        <form action="{% url 'add_to_cart' product.id %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="buy-btn">🛒 В корзину</button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+</main>
+
+<div class="controls-container">
+    <button id="theme-toggle" title="Сменить тему">🌙</button>
+    <button id="chat-toggle">Чат с ИИ</button>
+</div>
+
+<!-- Чат -->
+<div id="chat-window">
+    <div id="chat-header">BW ASSISTANT</div>
+    <div id="chat-messages">
+        <div class="msg bot-msg">Привет! Я помогу подобрать образ. Пришли фото или напиши вопрос.</div>
+    </div>
+    <div id="file-preview"><span id="file-name"></span><button onclick="clearFile()">✖</button></div>
+    <div id="chat-input-area">
+        <input type="file" id="file-input" accept="image/*,video/*" style="display: none;">
+        <button id="attach-btn" class="input-btn" title="Прикрепить">📎</button>
+        <input type="text" id="chat-input" placeholder="Напишите...">
+        <button id="voice-btn" class="input-btn" title="Голос">🎤</button>
+        <button id="chat-send">></button>
+    </div>
+</div>
+
+<!-- Модальное окно пользователя -->
+<div id="user-modal">
+    <div id="user-modal-bg"></div>
+    <div id="user-modal-content">
+        <h3>Профиль</h3>
+        <p><strong>Имя:</strong> {{ user.username }}</p>
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <a href="{% url 'logout' %}" id="logout-btn">Выйти</a>
+        <button id="user-modal-close">Закрыть</button>
+    </div>
+</div>
+
+<script>
+// --- Тема ---
+const themeToggle = document.getElementById('theme-toggle');
+const savedTheme = localStorage.getItem('theme');
+if(savedTheme==='dark'){ document.documentElement.setAttribute('data-theme','dark'); themeToggle.innerText='☀️'; }
+themeToggle.onclick = () => {
+    const isDark = document.documentElement.hasAttribute('data-theme');
+    if(isDark){ document.documentElement.removeAttribute('data-theme'); themeToggle.innerText='🌙'; localStorage.setItem('theme','light'); }
+    else{ document.documentElement.setAttribute('data-theme','dark'); themeToggle.innerText='☀️'; localStorage.setItem('theme','dark'); }
+};
+
+// --- Чат ---
+const chatWindow = document.getElementById('chat-window');
+const messages = document.getElementById('chat-messages');
+const input = document.getElementById('chat-input');
+const sendBtn = document.getElementById('chat-send');
+const fileInput = document.getElementById('file-input');
+const filePreview = document.getElementById('file-preview');
+const fileNameSpan = document.getElementById('file-name');
+let base64File = null;
+
+document.getElementById('chat-toggle').onclick = () => {
+    chatWindow.style.display = chatWindow.style.display === 'flex' ? 'none' : 'flex';
+};
+document.getElementById('attach-btn').onclick = () => fileInput.click();
+fileInput.onchange = () => {
+    const file = fileInput.files[0];
+    if(file){
+        const reader = new FileReader();
+        reader.onload = e => {
+            base64File = e.target.result.split(',')[1];
+            filePreview.style.display = 'block';
+            fileNameSpan.innerText = file.name;
+        };
+        reader.readAsDataURL(file);
+    }
+};
+function clearFile(){ base64File=null; fileInput.value=''; filePreview.style.display='none'; }
+function startCooldown(seconds){
+    sendBtn.disabled=true;
+    let timeLeft = seconds;
+    const timer = setInterval(()=>{
+        if(timeLeft<=0){ clearInterval(timer); sendBtn.innerText='>'; sendBtn.disabled=false; return; }
+        const m = Math.floor(timeLeft/60); const s=timeLeft%60;
+        sendBtn.innerText=(m>0?m+":":"") + (s<10?"0":"")+s;
+        timeLeft--;
+    },1000);
+}
+async function sendMessage(){
+    const text = input.value.trim();
+    if(!text && !base64File || sendBtn.disabled) return;
+    const userDiv = document.createElement('div');
+    userDiv.className='msg user-msg';
+    userDiv.innerText = text || '📷 Файл';
+    messages.appendChild(userDiv);
+    input.value='';
+    messages.scrollTop = messages.scrollHeight;
+    const typingDiv = document.createElement('div');
+    typingDiv.className='msg bot-msg';
+    typingDiv.innerText='Думаю...';
+    messages.appendChild(typingDiv);
+    messages.scrollTop = messages.scrollHeight;
+    try{
+        const response = await fetch('/api/chatbot/',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({message:text,file:base64File})
+        });
+        const data = await response.json();
+        typingDiv.remove();
+        if(data.limit_reached) startCooldown(data.wait_seconds);
+        const botDiv = document.createElement('div');
+        botDiv.className='msg bot-msg';
+        botDiv.innerText = data.reply;
+        messages.appendChild(botDiv);
+        messages.scrollTop = messages.scrollHeight;
+        clearFile();
+    } catch(e){ typingDiv.innerText='Ошибка соединения.'; }
+}
+sendBtn.onclick = sendMessage;
+input.onkeypress = e => { if(e.key==='Enter') sendMessage(); }
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(SpeechRecognition){
+    const recognition = new SpeechRecognition();
+    recognition.lang='ru-RU';
+    document.getElementById('voice-btn').onclick=()=> recognition.start();
+    recognition.onresult = e => { input.value=e.results[0][0].transcript; sendMessage(); };
+}
+
+// --- Модальное окно пользователя ---
+const userLink = document.getElementById('user-link');
+const userModal = document.getElementById('user-modal');
+const userModalBg = document.getElementById('user-modal-bg');
+const userModalClose = document.getElementById('user-modal-close');
+
+if(userLink){
+    userLink.addEventListener('click', e => {
+        e.preventDefault();
+        userModal.style.display = 'block';
+    });
+}
+userModalClose.addEventListener('click', ()=> userModal.style.display='none');
+userModalBg.addEventListener('click', ()=> userModal.style.display='none');
+</script>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+<h2>Получи скидку 🎁</h2>
+
+<form method="post">
+    {% csrf_token %}
+
+    <p>1. Что выберешь?</p>
+    <input type="radio" name="q1" value="a"> Oversize<br>
+    <input type="radio" name="q1" value="b"> Classic<br>
+
+    <p>2. Что нравится?</p>
+    <input type="radio" name="q2" value="b"> Hoodie<br>
+    <input type="radio" name="q2" value="a"> T-shirt<br>
+
+    <p>3. Цвет?</p>
+    <input type="radio" name="q3" value="c"> Black<br>
+    <input type="radio" name="q3" value="a"> White<br>
+
+    <button type="submit">Получить скидку</button>
+</form>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход | BW Store</title>
+    <style>
+        body { background-color: #fff; font-family: 'Arial', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { border: 2px solid #000; padding: 40px; width: 350px; text-align: center; }
+        h2 { text-transform: uppercase; letter-spacing: 2px; margin-bottom: 30px; }
+        input { width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #000; box-sizing: border-box; outline: none; }
+        .btn { background-color: #000; color: #fff; border: none; width: 100%; padding: 15px; cursor: pointer; font-weight: bold; text-transform: uppercase; transition: 0.3s; }
+        .btn:hover { background-color: #333; }
+        a { color: #000; text-decoration: none; font-size: 12px; margin-top: 15px; display: block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Вход</h2>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Имя пользователя" required>
+            <input type="password" name="password" placeholder="Пароль" required>
+            <button type="submit" class="btn">Войти</button>
+        </form>
+        {% if error %}<p style="color: red;">{{ error }}</p>{% endif %}
+        <a href="{% url 'register' %}">Нет аккаунта? Регистрация</a>
+    </div>
+</body>
+</html>

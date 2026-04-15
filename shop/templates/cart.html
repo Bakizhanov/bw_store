@@ -1,0 +1,50 @@
+<h1>🛒 Корзина</h1>
+
+{% if items %}
+<table>
+    <tr>
+        <th>Товар</th>
+        <th>Цена</th>
+        <th>Кол-во</th>
+        <th>Итого</th>
+        <th></th>
+    </tr>
+
+    {% for item in items %}
+    <tr>
+        <td>{{ item.product.name }}</td>
+        <td>{{ item.product.price }} ₸</td>
+        <td>
+            <form method="post" action="{% url 'update_quantity' item.id %}">
+                {% csrf_token %}
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="1">
+                <button type="submit">✔</button>
+            </form>
+        </td>
+        <td>{{ item.total_price }} ₸</td>
+        <td>
+            <a href="{% url 'remove_from_cart' item.id %}">❌</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<hr>
+
+<p><strong>Итого без скидки:</strong> {{ total }} ₸</p>
+
+{% if discount > 0 %}
+<p style="color: green;"><strong>Скидка:</strong> {{ discount }}%</p>
+<p><strong>К оплате:</strong> {{ final_price }} ₸</p>
+{% else %}
+<p><strong>К оплате:</strong> {{ total }} ₸</p>
+{% endif %}
+
+<form method="post" action="{% url 'checkout' %}">
+    {% csrf_token %}
+    <button type="submit">💳 Оформить заказ</button>
+</form>
+
+{% else %}
+<p>Корзина пуста</p>
+{% endif %}

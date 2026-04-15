@@ -1,0 +1,19 @@
+<h2>Мои заказы</h2>
+
+{% for order in orders %}
+<div style="border:1px solid #ccc; margin:10px; padding:10px;">
+    <h3>Заказ #{{ order.id }}</h3>
+    <p>Дата: {{ order.created_at|date:"d.m.Y H:i" }}</p>
+    <p>Сумма: {{ order.total_price }} ₸</p>
+    <p>Статус: {{ order.get_status_display }}</p>
+
+    <h4>Товары:</h4>
+    <ul>
+        {% for item in order.items.all %}
+            <li>{{ item.product.name }} x {{ item.quantity }} ({{ item.price }} ₸)</li>
+        {% endfor %}
+    </ul>
+</div>
+{% empty %}
+<p>У вас пока нет заказов</p>
+{% endfor %}
